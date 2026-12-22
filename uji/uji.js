@@ -56,8 +56,8 @@ test('nama kembar dibedakan, ruang penuh ditolak, daftar kata layak', () => {
 
 // ---------- Lewat WebSocket, dua server berbagi satu database ----------
 
-async function klien(port) {
-  const s = new WebSocket(`ws://127.0.0.1:${port}`), kotak = [], tunggu = [];
+async function klien(port, pilihan) {
+  const s = new WebSocket(`ws://127.0.0.1:${port}`, pilihan), kotak = [], tunggu = [];
   s.on('message', d => { const m = JSON.parse(d); kotak.push(m); tunggu.slice().forEach(t => t()); });
   await new Promise(ok => s.on('open', ok));
   const c = { s, kotak, kirim: m => s.send(JSON.stringify(m)), tunggu: (cocok, ms = 4000) => new Promise((ok, no) => { const cek = () => { const m = kotak.find(cocok); if (m) { selesai(); ok(m); } }, selesai = () => { clearTimeout(j); tunggu.splice(tunggu.indexOf(cek), 1); }, j = setTimeout(() => { selesai(); no(new Error('tidak datang: ' + cocok + '\n' + JSON.stringify(kotak.slice(-3)).slice(0, 400))); }, ms); tunggu.push(cek); cek(); }) };
@@ -69,7 +69,7 @@ test('dua instance: gabung, goresan, tebakan, sambung ulang, dan rahasia', async
   // Instance kedua memakai modul terpisah supaya punya identitas sendiri.
   const lain = await import('../lib/soket.js?kedua'), http = await import('node:http'), sB = http.createServer(), wB = lain.pasangSoket(sB, g);
   await new Promise(ok => sB.listen(0, '127.0.0.1', ok));
-  t.after(async () => { A.tutup(); wB.clients.forEach(c => c.terminate()); sB.close(); await new Promise(ok => setTimeout(ok, 200)); await g.db.close(); });
+  t.after(async () => { A.tutup(); wB.clients.forEach(c => c.terminate()); wB.close(); sB.close(); await new Promise(ok => setTimeout(ok, 200)); await g.db.close(); });
   const a = await klien(A.port); a.kirim({ t: 'buat', nama: 'Ani', g: G });
   const sa = await a.tunggu(m => m.t === 'siap'), kode = sa.r.kode; assert.match(kode, /^[A-Z]{4}$/);
   const b = await klien(sB.address().port); b.kirim({ t: 'masuk', kode: kode.toLowerCase(), nama: 'Budi', g: G });
@@ -101,4 +101,12 @@ test('dua instance: gabung, goresan, tebakan, sambung ulang, dan rahasia', async
   c.kirim({ t: 'masuk', kode: 'QQQQ', nama: 'X', g: G }); await c.tunggu(m => m.t === 'galat' && /tidak ada/.test(m.pesan));
   c.kirim({ t: 'masuk', kode, nama: 'Cici', g: G }); const sc = await c.tunggu(m => m.t === 'siap');
   a.kirim({ t: 'usir', id: sc.id }); await c.tunggu(m => m.t === 'keluar');
+});
+
+test('pemain yang hilang tanpa pamit dilepas, yang diam tapi masih ada dibiarkan', async t => {
+  const g = await buatGudang(), A = await buatServer(g, 0, { detak: 150 }); t.after(async () => { A.tutup(); await new Promise(ok => setTimeout(ok, 200)); await g.db.close(); });
+  const a = await klien(A.port); a.kirim({ t: 'buat', nama: 'Ani', g: G }); const kode = (await a.tunggu(m => m.t === 'siap')).r.kode;
+  const b = await klien(A.port, { autoPong: false }); b.kirim({ t: 'masuk', kode, nama: 'Hilang', g: G }); const sb = await b.tunggu(m => m.t === 'siap');
+  const r = await a.tunggu(m => m.t === 'r' && m.r.pemain.some(p => p.id === sb.id && p.putus)); assert.equal(r.r.pemain[0].putus, false);
+  await new Promise(ok => setTimeout(ok, 700)); assert.equal(a.s.readyState, 1);
 });
