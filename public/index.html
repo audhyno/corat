@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Corat, tebak gambar bareng teman</title>
+<meta name="description" content="Gambar tokohmu, lihat dia hidup, lalu main tebak gambar bareng teman. Tanpa daftar.">
+<meta name="theme-color" content="#6cc9f0">
+<meta property="og:title" content="Corat, tebak gambar bareng teman"><meta property="og:description" content="Gambar tokohmu, lihat dia hidup, lalu main tebak gambar bareng teman. Tanpa daftar."><meta property="og:image" content="https://corat.vercel.app/kartu.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@500..900&display=swap">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/css/corat.css">
+</head>
+<body data-layar="awal">
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="kasar" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter></svg>
+<canvas id="latar" aria-hidden="true"></canvas>
+<canvas id="orang" aria-hidden="true"></canvas>
+
+<main id="awal" class="layar">
+  <h1><canvas id="judul" role="img" aria-label="Corat"></canvas></h1>
+  <div class="kertas miring">
+    <div class="pad"><canvas id="pad" aria-label="Tempat menggambar tokohmu"></canvas><p id="ajak">Gambar tokohmu di sini</p></div>
+    <div class="krayon" id="krayonPad" role="group" aria-label="Warna krayon"></div>
+    <p class="alat"><button type="button" class="teks" id="padUndo">Urungkan</button><button type="button" class="teks" id="padHapus">Kosongkan</button><button type="button" class="teks" id="padAcak">Gambarkan saja</button></p>
+  </div>
+  <form id="fAwal" class="kertas" novalidate>
+    <div class="baris"><label class="isian"><span>Nama</span><input name="nama" maxlength="16" autocomplete="nickname"></label><button class="tombol" id="utama">Buat ruang</button></div>
+    <div class="baris kode"><label class="isian"><span>Punya kode ruang?</span><input name="kode" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false"></label><button type="button" class="tombol biru" id="masuk">Masuk</button></div>
+    <button type="button" class="teks" id="sendiri" hidden>Buat ruang sendiri</button>
+    <p class="galat" role="alert" hidden></p>
+  </form>
+  <div class="tanah" id="tanahAwal"></div>
+</main>
+
+<main id="lobi" class="layar" hidden>
+  <div class="kertas miring"><p>Kode ruang</p><h2 id="kodeRuang"></h2><p class="alat"><a class="tombol hijau" id="ajakWa" target="_blank" rel="noopener">Ajak lewat WhatsApp</a><button type="button" class="tombol polos" id="salinLink">Salin tautan</button></p></div>
+  <form class="kertas" id="fAtur">
+    <fieldset><legend>Jumlah ronde</legend><div class="pilihan"><label><input type="radio" name="ronde" value="1"><span>1</span></label><label><input type="radio" name="ronde" value="2"><span>2</span></label><label><input type="radio" name="ronde" value="3"><span>3</span></label></div></fieldset>
+    <fieldset><legend>Waktu menggambar</legend><div class="pilihan"><label><input type="radio" name="waktu" value="60"><span>60 detik</span></label><label><input type="radio" name="waktu" value="80"><span>80 detik</span></label><label><input type="radio" name="waktu" value="120"><span>2 menit</span></label></div></fieldset>
+    <details><summary>Tambah kata sendiri</summary><label class="isian"><span>Pisahkan dengan koma. Kata ini lebih sering muncul.</span><textarea name="kata" rows="2" placeholder="kucing Bu Ani, kantin sekolah"></textarea></label></details>
+  </form>
+  <p id="ketLobi" role="status"></p>
+  <button class="tombol besar" id="mulai" type="button">Mulai main</button>
+  <button class="tanah" id="tanahLobi" type="button" aria-label="Lompatkan tokohmu"></button>
+</main>
+
+<main id="main" class="layar" hidden>
+  <div class="atas"><div id="waktu" role="timer" aria-label="Sisa waktu"><i></i></div><p id="petunjuk" aria-live="polite"></p></div>
+  <div class="bingkai"><div class="kertas gambar"><canvas id="lembar" aria-label="Lembar gambar"></canvas><div id="tirai" hidden></div></div></div>
+  <div class="tanah" id="tanahMain"></div>
+  <form id="fTebak" hidden><input name="teks" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="send" aria-label="Tebakanmu" placeholder="Tebak gambarnya"><button class="tombol">Tebak</button></form>
+  <div id="meja" hidden><div class="krayon" id="krayonMain" role="group" aria-label="Warna krayon"></div><p class="alat"><span id="ukuran" role="group" aria-label="Tebal garis"></span><button type="button" class="teks" id="undo">Urungkan</button><button type="button" class="teks" id="bersih">Kosongkan</button></p></div>
+</main>
+
+<main id="akhir" class="layar" hidden>
+  <div class="tanah" id="tanahAkhir"></div>
+  <div class="gulung"><h2 id="juara"></h2><p class="alat"><button type="button" class="tombol besar" id="lagi">Main lagi</button><span id="tungguKetua"></span></p><h3>Pameran</h3><div id="pameran"></div></div>
+</main>
+
+<p id="putus" role="status" hidden>Sambungan terputus. Menyambung lagi…</p>
+<div id="pojok" hidden><button type="button" class="teks" id="suara" aria-pressed="true">Suara: nyala</button><button type="button" class="teks" id="pemainBuka">Pemain</button></div>
+<dialog id="pemain"><h2>Pemain</h2><ul></ul><p class="alat"><button type="button" class="tombol polos" id="tutup">Tutup</button><button type="button" class="teks" id="keluar">Keluar dari ruang</button></p></dialog>
+<script type="module" src="/js/corat.js"></script>
+</body>
+</html>
