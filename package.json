@@ -8,10 +8,11 @@
   },
   "scripts": {
     "dev": "node uji/server.js",
-    "test": "node --test uji/uji.js",
+    "test": "node --test uji/uji.js uji/kolam.js",
     "siapkan": "node --env-file=.env.local skrip/siapkan.js"
   },
   "dependencies": {
+    "@vercel/functions": "^4.0.7",
     "pg": "^8.23.1",
     "ws": "^8.23.4"
   },
