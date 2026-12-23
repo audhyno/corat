@@ -56,6 +56,7 @@ input, textarea { user-select: text; -webkit-user-select: text; }
 .baris { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .6rem; align-items: end; }
 .baris .tombol { padding-inline: 1.1rem; }
 .kode input { text-transform: uppercase; letter-spacing: .2em; }
+.pembuat { font-size: .95rem; } .pembuat a { color: inherit; text-underline-offset: .2em; }
 .tanah { align-self: stretch; width: 100%; min-height: 0; border: 0; background: none; padding: 0; }
 #awal .tanah { min-height: 130px; }
 
